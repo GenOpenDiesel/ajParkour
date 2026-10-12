@@ -1,6 +1,6 @@
 name: ajParkour
 version: "@VERSION@"
-author: ajgeiss0702
+author: genallthebest
 description: Randomly generated parkour!
 website: https://www.spigotmc.org/resources/ajparkour.60909/
 main: us.ajg0702.parkour.Main
