@@ -480,10 +480,14 @@ public class PkPlayer implements Listener {
 		
 		if(area.getFallPos() != null) {
 			teleporting = true;
-			try {
-				FoliaScheduler.teleport(ply, area.getFallPos());
-			} catch(RuntimeException e) {
-				Bukkit.getLogger().warning("[ajParkour] Could not teleport player to fall position: " + e.getMessage());
+			if(man.pluginDisabling) {
+				teleportToFallPos(); // tasks can't be scheduled while the plugin is disabling
+			} else {
+				// end() is usually called from PlayerMoveEvent (checkFall). On Folia, teleporting to another
+				// region from inside that event removes the player from the world while the server is still
+				// handling the move, which then resets the player's position to the old one. The target region
+				// gets a player that is outside of it and the whole server crashes. So teleport on the next tick.
+				FoliaScheduler.runForEntity(plugin, ply, this::teleportToFallPos);
 			}
 		}
 		
@@ -514,6 +518,15 @@ public class PkPlayer implements Listener {
 	}
 	
 	
+	private void teleportToFallPos() {
+		try {
+			FoliaScheduler.teleport(ply, area.getFallPos());
+		} catch(RuntimeException e) {
+			Bukkit.getLogger().warning("[ajParkour] Could not teleport player to fall position: " + e.getMessage());
+		}
+	}
+
+
 	/**
 	 * Get the area that this parkour is in.
 	 * @return The {@link us.ajg0702.parkour.game.PkArea PkArea} the parkour is in.
